@@ -1,0 +1,72 @@
+ @startuml
+ title Diseño con Patrón de Inyección de Dependencias (Dependency Injection)
+ skinparam backgroundColor #FFFFFF
+ skinparam classAttributeIconSize 0
+ skinparam shadowing false
+ skinparam roundcorner 15
+ skinparam ArrowColor #444444
+ skinparam classBorderColor #1E90FF
+ skinparam classBackgroundColor #F8FAFF
+ skinparam classFontColor #000000
+ skinparam classFontStyle bold
+
+ interface Notificador {
+     +enviar(mensaje : String)
+ }
+
+ class EmailNotificador {
+     +enviar(mensaje : String)
+ }
+
+ class SMSNotificador {
+     +enviar(mensaje : String)
+ }
+
+ ' Relaciones de implementación
+ Notificador <|.. EmailNotificador : «implements»
+ Notificador <|.. SMSNotificador : «implements»
+
+ class ServicioUsuario {
+     -notificador : Notificador
+     +ServicioUsuario(notificador : Notificador)
+     +notificar(mensaje : String)
+ }
+
+ ' Relación de dependencia
+ ServicioUsuario --> Notificador : «usa / depende de»
+
+ class Main {
+     +main(args : String[]) : void
+ }
+
+ Main --> ServicioUsuario : «crea e inyecta dependencia»
+ Main --> EmailNotificador : «instancia»
+ Main --> SMSNotificador : «instancia»
+
+ note top of Notificador
+ <<Interfaz>>
+ Define el método genérico para enviar
+ mensajes sin especificar el tipo de canal.
+ end note
+
+ note right of EmailNotificador
+ Implementa el envío por correo electrónico.
+ end note
+
+ note right of SMSNotificador
+ Implementa el envío por mensaje SMS.
+ end note
+
+ note bottom of ServicioUsuario
+ Depende de la interfaz Notificador.
+ Recibe la implementación concreta
+ por inyección en el constructor.
+ end note
+
+ note bottom of Main
+ Punto de entrada del sistema.
+ Crea los objetos concretos y los inyecta
+ en el ServicioUsuario (Dependency Injection).
+ end note
+
+ @enduml
